@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "engine": "Cadence Pulse",
+  "sampleRate": 16000,
+  "languages": {
+    "en": {
+      "name": "English",
+      "model": "en/cadence_hnm.bin",
+      "dict": "en/cadence_hnm_dict.bin",
+      "voices": [
+        { "id": "en-daniel", "name": "Daniel", "category": "Enhanced", "nativeId": 0 },
+        { "id": "en-claire", "name": "Claire", "category": "Enhanced", "nativeId": 1 },
+        { "id": "en-daniel-legacy", "name": "Daniel (Legacy)", "category": "Legacy", "nativeId": 2 },
+        { "id": "en-claire-legacy", "name": "Claire (Legacy)", "category": "Legacy", "nativeId": 3 }
+      ]
+    },
+    "ar": {
+      "name": "Arabic",
+      "model": "ar/cadence_hnm_ar.bin",
+      "voices": [
+        { "id": "ar-tariq", "name": "Tariq Cadence Pulse", "category": "Arabic", "nativeId": 0 },
+        { "id": "ar-layla", "name": "Layla Cadence Pulse", "category": "Arabic", "nativeId": 1 }
+      ]
+    }
+  }
+}
