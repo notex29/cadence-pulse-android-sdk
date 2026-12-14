@@ -1,51 +1,156 @@
-Cadence Pulse SDK License
-Copyright (c) 2026 Zakaria Belhadi (Notex29)
+CADENCE PULSE SOFTWARE LICENSE AGREEMENT
+Version 1.0
 
-This repository contains three separately licensed components:
+Copyright (c) 2026 Zakaria Belhadi (Notex29). All rights reserved.
 
-1. Cadence Pulse Binary SDK (Android, Windows, Linux, Voice Models, Headers, Samples)
-   Applies to: libs/, voices/, include/, samples/, windows/cadence_pulse_x64.dll,
-   windows/cadence_pulse_x64.lib, windows/example_python.py, linux/libcadence_pulse.so,
-   linux/example_python.py
+READ THIS LICENSE AGREEMENT CAREFULLY BEFORE USING, INTEGRATING, OR
+REDISTRIBUTING THE SOFTWARE. BY DOWNLOADING, INSTALLING, LINKING,
+EMBEDDING, OR OTHERWISE USING THE SOFTWARE, YOU AGREE TO BE BOUND BY
+THE TERMS OF THIS AGREEMENT.
 
-   Permission is granted, free of charge, to any person or organization obtaining a copy
-   of the Cadence Pulse Binary SDK to use, link, integrate, and redistribute the compiled
-   libraries, headers, and voice models as part of any commercial or non-commercial
-   application, game, tool, or service, subject to the following conditions:
+1. DEFINITIONS
 
-   - No Source Code Access: This license grants rights to the compiled binaries, public
-     headers, voice models, and example scripts only. No access to, or license for, the
-     underlying engine source code for Android, Windows, or Linux is granted.
-   - No Reverse Engineering: You may not reverse engineer, decompile, or disassemble the
-     compiled Cadence Pulse binaries, except to the extent expressly permitted by
-     applicable law.
-   - Attribution: Include this license notice in your application documentation or about
-     screen when redistributing the Cadence Pulse binaries or voice models.
-   - No Competing Standalone SDK Redistribution: You may freely ship the binaries and
-     voice models bundled inside your own end-user apps or products, but you may not
-     repackage and redistribute them as a standalone competing TTS SDK without prior
-     written permission from the author.
+1.1. "Licensor" means Zakaria Belhadi (Notex29), the author and
+     copyright holder of the Software.
 
-   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
-   INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-   PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR OR COPYRIGHT
-   HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
-   CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR
-   THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+1.2. "Licensee" (or "You") means the individual, company, or legal
+     entity exercising permissions granted by this Agreement.
 
-2. Cadence Pulse ESP32 Embedded Library (esp32/)
-   Applies to: all files under esp32/
+1.3. "Software" means the closed-source Cadence Pulse text-to-speech
+     software development kit authored by Licensor, including its
+     compiled binary libraries, shared objects, archives, public
+     application programming interface (API) header files, binary
+     acoustic and voice data models, demonstration audio samples,
+     example integration scripts, and accompanying documentation,
+     excluding any third-party components or separately licensed
+     modules described in Section 6.
 
-   The ESP32 embedded C99 source code, Flash voice headers, examples, and manifests are
-   licensed under the MIT License. You are free to use, copy, modify, merge, publish,
-   distribute, sublicense, and sell copies for both commercial and non-commercial use.
-   See esp32/LICENSE for the full MIT License text.
+1.4. "Application" means any commercial or non-commercial software
+     program, game, mobile application, desktop tool, accessibility
+     utility, hardware firmware, or online service developed or
+     distributed by Licensee that integrates or invokes the Software.
 
-3. Third-Party BARQ Arabic Diacritizer (barq/ and BARQ binaries)
-   Applies to: barq/barq.tash, windows/barq.dll, windows/barq.lib, linux/libbarq.so
+2. GRANT OF LICENSE
 
-   BARQ is an independent third-party project by PlanetBlindTech
-   (https://github.com/PlanetBlindTech/barq) and is NOT owned by the Cadence Pulse
-   author. All BARQ files are governed solely by BARQ's own GNU General Public License
-   v3.0 (GPL-3.0). See barq/LICENSE for the verbatim BARQ license text and refer to the
-   upstream repository for BARQ's complete source code.
+Subject to full compliance with the terms and conditions of this
+Agreement, Licensor hereby grants to Licensee a worldwide,
+non-exclusive, royalty-free, perpetual, non-transferable (except as
+expressly permitted herein) license to:
+
+  (a) download, install, and use the Software for development,
+      testing, evaluation, and production purposes, whether
+      commercial or non-commercial;
+  (b) link to, embed, and integrate the Software into one or more
+      Applications; and
+  (c) reproduce and redistribute the unmodified compiled binaries,
+      public headers, and voice data models of the Software solely as
+      an integrated component of Licensee's Application, provided that
+      Licensee includes a copy of this License Agreement or a clear
+      attribution notice referencing Licensor in the Application's
+      documentation, legal notices, or about screen.
+
+3. CLOSED-SOURCE SOFTWARE; NO SOURCE CODE ACCESS
+
+3.1. The Software is proprietary, closed-source software. It is
+     distributed exclusively in compiled binary form together with
+     public interface headers, voice data models, and usage examples.
+
+3.2. Nothing in this Agreement grants Licensee any right, title, or
+     interest in or to the underlying source code of the Software,
+     nor imposes any obligation on Licensor to disclose, publish,
+     provide, or maintain source code for the Software.
+
+4. RESTRICTIONS
+
+Except as expressly authorized by this Agreement, Licensee shall not,
+and shall not permit any third party to:
+
+  (a) reverse engineer, decompile, disassemble, decrypt, or otherwise
+      attempt to derive the source code, internal data structures, or
+      underlying algorithms of any compiled binary component of the
+      Software, except to the minimum extent expressly permitted by
+      mandatory applicable law notwithstanding this limitation;
+  (b) modify, patch, or create derivative works of the compiled
+      binary libraries or binary voice data models of the Software;
+  (c) redistribute, sell, sublicense, lease, or otherwise make
+      available the Software or its voice data models on a standalone
+      basis, or repackage the Software as a competing software
+      development kit, voice engine, or standalone speech library,
+      without the prior written consent of Licensor;
+  (d) remove, obscure, or alter any copyright, trademark, license, or
+      other proprietary notices contained in or accompanying the
+      Software; or
+  (e) use Licensor's name, trademarks, or branding to endorse or
+      promote any Application without prior written permission,
+      beyond factual attribution that the Application uses the
+      Software.
+
+5. OWNERSHIP AND INTELLECTUAL PROPERTY
+
+The Software is licensed, not sold. Licensor retains all right,
+title, and interest in and to the Software, including all copyrights,
+trade secrets, and other intellectual property rights therein. All
+rights not expressly granted to Licensee under this Agreement are
+strictly reserved by Licensor.
+
+6. THIRD-PARTY COMPONENTS AND SEPARATELY LICENSED MODULES
+
+6.1. This Agreement applies solely to the Software authored by
+     Licensor.
+
+6.2. Certain third-party software, libraries, models, or other
+     components distributed alongside or used in conjunction with the
+     Software are not authored or owned by Licensor and are governed
+     exclusively by their own respective licenses.
+
+6.3. Any separate component, module, or subdirectory accompanied by
+     its own distinct license file is governed exclusively by the
+     terms of that respective license, and nothing in this Agreement
+     supersedes, restricts, or alters the rights or obligations under
+     any such separate license.
+
+7. TERMINATION
+
+7.1. This Agreement is effective until terminated. Your rights under
+     this Agreement will terminate automatically without notice if
+     You fail to comply with any material term of this Agreement.
+
+7.2. Upon termination, Licensee must cease all use and distribution
+     of the Software. Sections 3, 4, 5, 6, 8, 9, and 10 shall survive
+     any termination of this Agreement.
+
+8. DISCLAIMER OF WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY
+OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE,
+TITLE, ACCURACY, AND NON-INFRINGEMENT. LICENSOR DOES NOT WARRANT THAT
+THE SOFTWARE WILL BE ERROR-FREE, UNINTERRUPTED, OR COMPATIBLE WITH
+ALL HARDWARE OR SOFTWARE ENVIRONMENTS. THE ENTIRE RISK AS TO THE
+QUALITY AND PERFORMANCE OF THE SOFTWARE IS WITH LICENSEE.
+
+9. LIMITATION OF LIABILITY
+
+IN NO EVENT SHALL LICENSOR OR ANY CONTRIBUTOR BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, PUNITIVE, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, WITHOUT LIMITATION, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF OR INABILITY TO
+USE THE SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+10. GENERAL PROVISIONS
+
+10.1. Severability. If any provision of this Agreement is held to be
+      invalid or unenforceable by a court of competent jurisdiction,
+      the remaining provisions shall remain in full force and effect.
+
+10.2. No Waiver. Failure by Licensor to enforce any provision of this
+      Agreement shall not constitute a waiver of future enforcement
+      of that or any other provision.
+
+10.3. Entire Agreement. This Agreement constitutes the entire
+      agreement between Licensor and Licensee with respect to the
+      Software and supersedes all prior or contemporaneous
+      understandings regarding such subject matter.
