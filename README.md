@@ -250,4 +250,8 @@ engine.getCustomRules("ar")
 
 ## License
 
-Licensed under the GNU General Public License v3.0. See `LICENSE` for details.
+This repository uses three separate licenses depending on the component:
+
+- Android, Windows, Linux binaries, voice models, headers, and samples (`libs/`, `voices/`, `include/`, `samples/`, `windows/cadence_pulse_x64.*`, `linux/libcadence_pulse.so`): Free for commercial and non-commercial use under the Cadence Pulse Binary SDK License (`LICENSE`). Engine source code for these platforms is not included.
+- ESP32 embedded library (`esp32/`): Licensed under the MIT License (`esp32/LICENSE`), so you can freely read, modify, and use the ESP32 C source code in commercial or non-commercial projects.
+- Third-party BARQ files (`barq/barq.tash`, `windows/barq.dll`, `windows/barq.lib`, `linux/libbarq.so`): Owned by PlanetBlindTech and licensed separately under the GNU General Public License v3.0 (`barq/LICENSE`). Source code is available at https://github.com/PlanetBlindTech/barq.
