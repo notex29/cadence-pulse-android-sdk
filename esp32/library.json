@@ -1,0 +1,24 @@
+{
+  "name": "CadencePulseESP32",
+  "version": "1.0.0",
+  "description": "Ultra-compact pure-C99 HNM Text-to-Speech engine for ESP32 with modular Arabic MSA and English voices and zero ML runtime.",
+  "keywords": ["tts", "speech", "audio", "esp32", "arabic", "english", "hnm", "i2s"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/notex29/cadence-pulse-android-sdk.git"
+  },
+  "authors": [
+    {
+      "name": "Zakaria Belhadi (Notex29)",
+      "maintainer": true
+    }
+  ],
+  "license": "GPL-3.0-or-later",
+  "frameworks": ["arduino", "espidf"],
+  "platforms": ["espressif32"],
+  "headers": ["cadence_pulse_esp32.h"],
+  "build": {
+    "srcDir": "src",
+    "includeDir": "src"
+  }
+}

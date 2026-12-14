@@ -1,39 +1,168 @@
-# Cadence Pulse Android Library (English and Arabic)
+# Cadence Pulse Multi-Platform TTS SDK
 
-Cadence Pulse is a lightweight, offline, pure-C neural text-to-speech library for Android with real-time 16 kHz mono PCM streaming (~20 ms chunk latency) and instant cancellation.
+Welcome to Cadence Pulse, the offline pure-C99 Harmonic plus Noise Model speech engine that refuses to ask for a GPU, a cloud bill, or a 400 MB neural runtime just to say hello. Whether you are shipping an Android app, wiring a speaker to a five-dollar ESP32 board on your desk, or building a Windows or Linux desktop tool with automatic Arabic diacritization via BARQ, everything now lives right here in one unified repository.
 
-This SDK ships as two ready-to-drop-in Android Library archives (AAR), a separate dynamic `voices/` folder, and optional C headers for NDK projects:
+Fork it, drop the folder for your platform into your project, and let your hardware start talking without breaking a sweat.
 
-- `libs/cadence-pulse-android-64bit.aar` — 64-bit native library (`arm64-v8a` and `x86_64`) with 16 KB page-size alignment for Android 15 and 16+.
-- `libs/cadence-pulse-android-32bit.aar` — 32-bit native library (`armeabi-v7a` and `x86`) for legacy 32-bit Android devices and emulators.
-- `voices/` — External voice models and `voices.json` manifest (English and Arabic).
-- `include/` — Optional native C headers (`cadence_pulse.h` and `cadence_pulse_ar.h`) if you also link from C or C++.
+## What Is Inside This Repository
 
-Zero third-party dependencies are required. The library works in both Kotlin and Java Android apps on Android 7.0 (API 24) through Android 16 (API 36).
+Every platform shares the cleanest possible layout so you only grab what you actually need:
+
+- `libs/` holds the ready-to-drop-in Android AAR packages for 64-bit (`cadence-pulse-android-64bit.aar`, 16 KB page-aligned for Android 15 and 16) and 32-bit (`cadence-pulse-android-32bit.aar`).
+- `voices/` holds the shared full-size HNM voice models used by Android, Windows, and Linux (`en/cadence_hnm.bin`, `en/cadence_hnm_dict.bin`, `ar/cadence_hnm_ar.bin`, and `voices.json`). No duplicated voice files eating up your disk.
+- `windows/` holds the prebuilt Windows x64 DLL (`cadence_pulse_x64.dll`), import library (`cadence_pulse_x64.lib`), prebuilt BARQ runtime (`barq.dll`, `barq.lib`), and a runnable Python example (`example_python.py`).
+- `linux/` holds the prebuilt Linux x64 shared library (`libcadence_pulse.so`), compiled BARQ runtime (`libbarq.so`), and a runnable Python example (`example_python.py`).
+- `barq/` holds the shared `barq.tash` neural Arabic diacritizer model (5.26 MB) used by both Windows and Linux.
+- `esp32/` holds the standalone embedded ESP32 library ready for Arduino IDE, PlatformIO, and ESP-IDF, complete with modular Flash-resident voice headers, a hardcoded 8,693-word Arabic diacritizer, and an I2S speaker sketch.
+- `include/` holds the shared C headers (`cadence_pulse.h` and `cadence_pulse_ar.h`) for C, C++, Android NDK, Windows, and Linux integration.
 
 ## Included Voices
 
-English (`en`, model `voices/en/cadence_hnm.bin` + `voices/en/cadence_hnm_dict.bin`):
+### Android, Windows, and Linux (Shared Full HNM Voicebanks)
 
-- `en-daniel` — Daniel (Enhanced, male)
-- `en-claire` — Claire (Enhanced, female)
-- `en-daniel-legacy` — Daniel (Legacy, male)
-- `en-claire-legacy` — Claire (Legacy, female)
+All three platforms read the exact same binary files from `voices/`:
 
-Arabic (`ar`, model `voices/ar/cadence_hnm_ar.bin`):
+- English (`voices/en/cadence_hnm.bin` and `voices/en/cadence_hnm_dict.bin`):
+  - `en-daniel` or `Daniel`: Enhanced male voice
+  - `en-claire` or `Claire`: Enhanced female voice
+  - `en-daniel-legacy` or `Daniel (Legacy)`: Classic first-release male profile
+  - `en-claire-legacy` or `Claire (Legacy)`: Classic first-release female profile
+- Arabic (`voices/ar/cadence_hnm_ar.bin`):
+  - `ar-tariq` or `Tariq Cadence Pulse`: Modern Standard Arabic male voice
+  - `ar-layla` or `Layla Cadence Pulse`: Modern Standard Arabic female voice
 
-- `ar-tariq` — Tariq Cadence Pulse (Arabic, male)
-- `ar-layla` — Layla Cadence Pulse (Arabic, female)
+### ESP32 Embedded (Tailored Flash-Resident Voices)
 
-## Step 1: Add the Library to Your Android App
+Microcontrollers do not have megabytes of spare RAM lying around, so `esp32/` ships its own compact pure-C99 diphone HNM engine with zero external files and only 552 bytes of context RAM:
 
-An AAR file is the standard Android library package. It already contains both the Java/Kotlin API classes (`com.cadence.pulse.*`) and the compiled native `libcadence_pulse.so` shared library.
+- `CADENCE_VOICE_AR_TARIQ`: Studio Arabic MSA male voice (1,708 diphones plus an 8,693-word hardcoded Arabic diacritizer, 458 KB Flash total)
+- `CADENCE_VOICE_EN_JMK`: Clear English male voice (1,247 diphones plus lightweight rules, 246 KB Flash total)
+- Both enabled together: 700 KB Flash total, 0 bytes static BSS, 16 kHz mono PCM streamed in 10 ms chunks.
 
-1. Choose the archive you need:
-   - Use `cadence-pulse-android-64bit.aar` for modern 64-bit Android phones and tablets (`arm64-v8a` / `x86_64`).
-   - Use `cadence-pulse-android-32bit.aar` for 32-bit Android devices (`armeabi-v7a` / `x86`).
-2. Copy the chosen `.aar` file into your Android app module's `app/libs/` folder (create the `libs` folder if it does not exist).
-3. Register the `.aar` in your `app/build.gradle.kts` (Kotlin DSL):
+## Platform 1: ESP32 (Arduino IDE, PlatformIO, and ESP-IDF)
+
+Your microcontroller can finally speak Arabic and English completely offline with zero SD card, zero Wi-Fi, and zero neural runtime.
+
+### Installing on Arduino IDE
+
+1. Fork or download this repository.
+2. Copy the `esp32/` folder into your Arduino `libraries/` folder and rename it to `CadencePulseESP32`.
+3. Open `File -> Examples -> CadencePulseESP32 -> BasicI2SSpeak`.
+4. Wire up a MAX98357A or PCM5102A I2S DAC (default pins in the example are BCLK 26, LRC 25, DOUT 22) and hit Upload.
+
+### Installing on PlatformIO
+
+Point `lib_deps` at the `esp32` subfolder or copy `esp32/` into your project `lib/` folder.
+
+### Installing on ESP-IDF
+
+Drop the `esp32/` folder into your project `components/` directory. `esp32/CMakeLists.txt` registers everything automatically.
+
+### Modular Voice Selection (Save Flash on 4 MB Boards)
+
+Both voices are enabled by default, which fits comfortably on 8 MB or 16 MB ESP32-S3 boards and even on 4 MB boards using a Huge APP partition scheme. If you want maximum free Flash for your own firmware on a 4 MB ESP32, toggle voices off at compile time with build flags:
+
+```ini
+; PlatformIO example: Arabic only (~458 KB Flash)
+build_flags =
+    -DCADENCE_ENABLE_ARABIC=1
+    -DCADENCE_ENABLE_ENGLISH=0
+```
+
+```ini
+; PlatformIO example: English only (~246 KB Flash)
+build_flags =
+    -DCADENCE_ENABLE_ARABIC=0
+    -DCADENCE_ENABLE_ENGLISH=1
+```
+
+### Quick ESP32 Usage
+
+```c
+#include "cadence_pulse_esp32.h"
+
+static CadenceEsp32Ctx tts;
+
+static int on_pcm(const int16_t *pcm, int num_samples, void *userdata) {
+    /* Push 160-sample (10 ms) mono 16 kHz chunks straight to I2S DMA */
+    return 0; /* return non-zero to cancel immediately */
+}
+
+void speak_demo(void) {
+    cadence_esp32_init(&tts);
+    cadence_esp32_set_rate(&tts, 1.0f);
+    cadence_esp32_set_pitch(&tts, 1.0f);
+
+    cadence_esp32_set_voice(&tts, CADENCE_VOICE_AR_TARIQ);
+    cadence_esp32_speak(&tts, "مرحبا بكم في محرك كادنس بالس على شريحة إي إس بي.", on_pcm, NULL);
+
+    cadence_esp32_set_voice(&tts, CADENCE_VOICE_EN_JMK);
+    cadence_esp32_speak(&tts, "Hello from Cadence Pulse on ESP32!", on_pcm, NULL);
+}
+```
+
+## Platform 2: Windows x64 (DLL plus BARQ)
+
+The Windows build gives you `windows/cadence_pulse_x64.dll` (354 KB, statically linked against libgcc so there are no mystery MinGW runtime errors) alongside `windows/barq.dll` and `barq/barq.tash`. It uses the exact same `voices/` folder as Android.
+
+### Instant Python Test on Windows
+
+From the repository root:
+
+```bash
+python windows/example_python.py
+```
+
+That script loads `Daniel` for English and `Tariq Cadence Pulse` for Arabic, boots `barq.dll` with `barq/barq.tash` automatically, diacritizes raw Arabic text on the fly, and writes `cadence_en_demo.wav` and `cadence_ar_demo.wav`.
+
+### Using From C or C++ on Windows
+
+Link against `windows/cadence_pulse_x64.lib`, include `include/cadence_pulse.h` and `include/cadence_pulse_ar.h`, and keep `cadence_pulse_x64.dll` and `barq.dll` next to your executable:
+
+```c
+#include "cadence_pulse.h"
+#include "cadence_pulse_ar.h"
+
+CadenceArEngine *ar = cadence_ar_create("voices/ar/cadence_hnm_ar.bin");
+cadence_ar_init_barq(ar, "windows/barq.dll", "barq/barq.tash");
+cadence_ar_set_voice_by_name(ar, "Tariq Cadence Pulse");
+
+int n_samples = 0;
+int16_t *pcm = cadence_ar_synthesize_auto_buffer(ar, "مرحبا بكم في كادنس بالس", &n_samples);
+/* Play or save 16 kHz mono int16 PCM, then free */
+cadence_ar_free_buffer(pcm);
+cadence_ar_destroy(ar);
+```
+
+## Platform 3: Linux x64 (Shared Library plus BARQ)
+
+The Linux build ships `linux/libcadence_pulse.so` (119 KB) and `linux/libbarq.so` (compiled cleanly with no bleeding-edge glibc surprises), reading the same shared `voices/` and `barq/barq.tash` files.
+
+### Instant Python Test on Linux
+
+From the repository root:
+
+```bash
+python3 linux/example_python.py
+```
+
+### Using From C or C++ on Linux
+
+```bash
+gcc my_app.c -Iinclude -Llinux -lcadence_pulse -Wl,-rpath,'$ORIGIN/linux' -o my_app
+```
+
+Call `cadence_ar_init_barq` with `linux/libbarq.so` and `barq/barq.tash` to enable automatic Arabic diacritization, or pass pre-diacritized Arabic directly to `cadence_ar_synthesize_stream` and `cadence_ar_synthesize_buffer`.
+
+## Platform 4: Android (Kotlin, Java, and NDK)
+
+The Android SDK ships as two drop-in AAR archives supporting Android 7.0 (API 24) through Android 16 (API 36) with zero third-party dependencies.
+
+### Step 1: Add the AAR to Your App
+
+1. Pick `libs/cadence-pulse-android-64bit.aar` for modern 64-bit phones and tablets (`arm64-v8a` and `x86_64`) or `libs/cadence-pulse-android-32bit.aar` for legacy 32-bit devices (`armeabi-v7a` and `x86`).
+2. Copy the chosen `.aar` into `app/libs/`.
+3. Add it to `app/build.gradle.kts`:
 
 ```kotlin
 dependencies {
@@ -41,51 +170,15 @@ dependencies {
 }
 ```
 
-Or in `app/build.gradle` (Groovy DSL):
+If you build separate 32-bit and 64-bit APKs from one project, place each AAR in its own Gradle product flavor instead of adding both to the same build variant.
 
-```groovy
-dependencies {
-    implementation files('libs/cadence-pulse-android-64bit.aar')
-}
-```
+### Step 2: Deploy the Shared voices Folder
 
-4. Sync Gradle in Android Studio. That is all you need to import `com.cadence.pulse.*`.
+Copy `voices/` into `app/src/main/assets/voices/` to bundle it inside your APK, or download it at runtime into `context.filesDir` and load it dynamically.
 
-Note: If you want separate 32-bit and 64-bit APKs from one project, place both AARs in separate Gradle product flavors (for example `arm64Implementation` and `arm32Implementation`). Do not add both AARs to the same build variant at the same time because both provide the same `com.cadence.pulse` classes.
+### Quick Start in Kotlin
 
-## Step 2: Add the Dynamic voices Folder
-
-Models are never hardcoded inside the AAR. You can deploy the `voices/` folder in either of two ways:
-
-Option A: Bundle inside APK assets. Copy the entire `voices/` folder into `app/src/main/assets/voices/`. Then load it with:
-
-```kotlin
-val engine = CadenceEngine.fromAssets(context)
-```
-
-Option B: Load dynamically from disk or downloaded storage. Place the `voices/` folder anywhere readable by your app (such as `context.filesDir` or an external folder downloaded at runtime). Then load it with:
-
-```kotlin
-val voicesDir = File(context.filesDir, "voices")
-val engine = CadenceEngine.fromVoicesDirectory(voicesDir)
-```
-
-You can also load only English, only Arabic, or load models directly from raw `ByteArray` buffers at runtime:
-
-```kotlin
-val engine = CadenceEngine()
-engine.loadEnglishFromFiles(
-    File(voicesDir, "en/cadence_hnm.bin"),
-    File(voicesDir, "en/cadence_hnm_dict.bin")
-)
-engine.loadArabicFromFile(File(voicesDir, "ar/cadence_hnm_ar.bin"))
-```
-
-You can call `engine.unloadLanguage("en")` or `engine.unloadLanguage("ar")` at any time to free native memory.
-
-## Quick Start (Kotlin)
-
-Always run synthesis on a background thread so the UI stays responsive.
+Always run synthesis on a background thread so your UI stays silky smooth:
 
 ```kotlin
 import com.cadence.pulse.CadenceAudioPlayer
@@ -94,71 +187,27 @@ import com.cadence.pulse.CadenceEngine
 val engine = CadenceEngine.fromAssets(context)
 val player = CadenceAudioPlayer()
 
-// Optional speech settings
 engine.rate = 1.0f        // 0.40 .. 4.00
 engine.pitch = 1.0f       // 0.50 .. 2.00
 engine.inflection = 1.0f  // 0.00 .. 2.00
 engine.volume = 1.0f      // 0.00 .. 2.00
 
-// Speak in English on a background thread
 Thread {
     engine.setVoice("en-daniel")
     player.speak(engine, "Hello! Cadence Pulse is running offline on Android.")
 }.start()
 
-// Interrupt immediately from any thread (~5 ms stop latency)
+// Cancel from any thread in roughly 5 ms
 player.stop(engine)
 
-// Clean up when your Activity or Service is destroyed
+// Release native memory when done
 player.close()
 engine.close()
 ```
 
-## Quick Start (Java)
+### Bolting In BARQ on Android
 
-```java
-import com.cadence.pulse.CadenceAudioPlayer;
-import com.cadence.pulse.CadenceEngine;
-
-CadenceEngine engine = CadenceEngine.fromAssets(context);
-CadenceAudioPlayer player = new CadenceAudioPlayer();
-
-engine.setVoice("en-claire");
-engine.setRate(1.05f);
-
-new Thread(() -> {
-    player.speak(engine, "Welcome to Cadence Pulse.");
-}).start();
-```
-
-## Low-Level Streaming or Saving WAV Files
-
-If you want raw PCM audio chunks for your own `AudioTrack`, Android `TextToSpeechService`, or audio mixer:
-
-```kotlin
-engine.setVoice("en-daniel")
-engine.synthesizeStream("Streaming twenty millisecond chunks.") { pcm16, sampleCount ->
-    // pcm16 is 16-bit signed mono PCM at 16000 Hz
-    // Return true to continue, or false to cancel immediately
-    true
-}
-```
-
-Or generate a complete PCM array or WAV file in one call:
-
-```kotlin
-val pcmSamples: ShortArray = engine.synthesizeToPcm("Hello world", "en-daniel")
-val wavBytes: ByteArray = engine.synthesizeToWav("Hello world", "en-claire")
-File(context.cacheDir, "speech.wav").writeBytes(wavBytes)
-```
-
-## Bolting In BARQ or Any Other Arabic Diacritizer
-
-Arabic synthesis sounds best when text is diacritized (vocalized with tashkeel). Cadence Pulse does not lock you into any single diacritizer. Instead, it provides a one-line `ArabicDiacritizer` hook so you can bolt in BARQ, swap in another engine, or disable diacritization at runtime.
-
-### Bolting In BARQ
-
-If your app includes BARQ (`com.planetblindtech.barq.barq`):
+Cadence Pulse gives you a one-line `ArabicDiacritizer` hook so you can bolt in BARQ (`com.planetblindtech.barq.barq`) or any other diacritizer at runtime:
 
 ```kotlin
 import com.planetblindtech.barq.barq
@@ -167,144 +216,24 @@ val barqEngine = barq.fromAssets(context)
 engine.setArabicDiacritizer { text -> barqEngine.diacritize(text) }
 
 engine.setVoice("ar-tariq")
-player.speak(engine, "مرحبا بكم في محرك كادينس بولس لعام 2026.")
+player.speak(engine, "مرحبا بكم في محرك كادنس بالس لعام 2026.")
 ```
 
-In Java:
+By default, Cadence automatically wraps your diacritizer with `preArabicDiacritize` (number and year expansion plus tatweel stripping) and `postArabicDiacritize` (restoring user diacritics and applying MSA al-waqf pausal rules). Disable that wrapper anytime with `engine.setArabicPrePostProcessingEnabled(false)`.
 
-```java
-barq barqEngine = barq.fromAssets(context);
-engine.setArabicDiacritizer(barqEngine::diacritize);
-```
+### Custom Pronunciation Rules on Android
 
-By default (`engine.setArabicPrePostProcessingEnabled(true)`), Cadence automatically runs two native Arabic helpers around whatever diacritizer you bolt in:
-
-1. Before your diacritizer runs: `preArabicDiacritize` expands Western and Arabic-Indic numbers and years into Arabic words, strips tatweel, and normalizes letter variants so your diacritizer sees full grammatical context.
-2. After your diacritizer runs: `postArabicDiacritize` restores any diacritics the user explicitly typed and applies Modern Standard Arabic pausal (al-waqf) rules at clause boundaries.
-
-If your diacritizer already handles numbers and pausal rules on its own, disable the automatic wrapper:
+Register per-language (`en`, `ar`, or `*`) pronunciation overrides in code or load them dynamically from a UTF-8 TSV file:
 
 ```kotlin
-engine.setArabicPrePostProcessingEnabled(false)
-```
-
-### Bolting In Any Other Diacritizer
-
-Swap BARQ for any other local library, custom engine, or network diacritizer at any time:
-
-```kotlin
-engine.setArabicDiacritizer { arabicText ->
-    myCustomDiacritizer.vocalize(arabicText)
-}
-```
-
-To detach the diacritizer completely (for example, when passing already-diacritized Arabic text):
-
-```kotlin
-engine.setArabicDiacritizer(null)
-```
-
-## Custom Pronunciation Rules and Dynamic Preprocessors
-
-Cadence Pulse includes a built-in dynamic `CustomRuleSet` per language (`"en"`, `"ar"`, or `"*"` for all languages) plus a priority-ordered `TextPreprocessor` pipeline.
-
-### Adding Custom Rules in Code
-
-```kotlin
-// English custom rules
 engine.getCustomRules("en")
     .addWordRule("API", "A P I")
     .addWordRule("SQL", "sequel")
-    .addLiteralRule("v3.1", "version three point one")
-    .addRegexRule("(\\d+)%", "$1 percent")
 
-// Arabic custom rules (applied before the diacritizer)
 engine.getCustomRules("ar")
-    .addWordRule("PDF", "بي دي إف")
     .addWordRule("Android", "أندرويد")
-
-// Global rules (applied to every language)
-engine.getCustomRules("*")
-    .addLiteralRule("...", ", ")
 ```
 
-### Loading Rules Dynamically From a TSV File
+## License
 
-You can ship or download plain UTF-8 `.tsv` rule files and load them at runtime without rebuilding your app:
-
-```text
-# Lines starting with # are comments
-word	API	A P I
-word	NVDA	N V D A
-literal	C++	C plus plus
-regex	(\d+)\s*km	$1 kilometers
-```
-
-Load it with one line:
-
-```kotlin
-engine.getCustomRules("en").loadFromFile(File(voicesDir, "rules_en.tsv"))
-```
-
-### Adding Custom Preprocessor Plugins
-
-For full programmatic control, register any `TextPreprocessor` lambda or class with a language scope (`"en"`, `"ar"`, or `"*"`) and a priority number. Lower priority numbers run first. The Arabic diacritizer stage runs at priority `500`, so:
-
-- Priority below `500` runs before BARQ or your Arabic diacritizer.
-- Priority `500` or higher runs after BARQ or your Arabic diacritizer.
-
-```kotlin
-// Runs before the Arabic diacritizer (priority 200)
-engine.addPreprocessor("ar", 200, "strip-urls") { text, _ ->
-    text.replace(Regex("https?://\\S+"), "رابط")
-}
-
-// Runs after the Arabic diacritizer (priority 600)
-engine.addPreprocessor("ar", 600, "brand-fix") { text, _ ->
-    text.replace("كادينس", "كادِينْس")
-}
-
-// Remove a plugin at runtime by its tag
-engine.removePreprocessor("strip-urls")
-```
-
-### Debugging Your Pipeline
-
-Call `previewProcessedText` to see the exact string produced by your custom rules, preprocessors, and diacritizer before audio is synthesized:
-
-```kotlin
-val finalArabic = engine.previewProcessedText("عام 2026 مع Android", "ar")
-```
-
-## Discovering Voices Dynamically
-
-Query whatever voices were actually loaded from your `voices/` folder:
-
-```kotlin
-for (voice in engine.voices) {
-    println("${voice.id} | ${voice.name} | ${voice.language} | ${voice.category}")
-}
-```
-
-## Using Inside an Android TextToSpeechService
-
-In `onSynthesizeText(SynthesisRequest request, SynthesisCallback callback)`:
-
-```kotlin
-callback.start(16000, AudioFormat.ENCODING_PCM_16BIT, 1)
-val byteBuf = ByteArray(4096)
-
-engine.synthesizeStream(request.charSequenceText.toString()) { pcm16, count ->
-    val byteCount = count * 2
-    val out = if (byteCount <= byteBuf.size) byteBuf else ByteArray(byteCount)
-    for (i in 0 until count) {
-        val s = pcm16[i].toInt()
-        out[i * 2] = (s and 0xFF).toByte()
-        out[i * 2 + 1] = ((s ushr 8) and 0xFF).toByte()
-    }
-    callback.audioAvailable(out, 0, byteCount) == TextToSpeech.SUCCESS
-}
-callback.done()
-```
-
-And in `onStop()`, simply call `engine.cancel()`.
+This repository is licensed under the GNU General Public License v3.0. See `LICENSE` for full terms.

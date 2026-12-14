@@ -9,8 +9,10 @@ extern "C" {
 #endif
 
 #if defined(_WIN32) || defined(__CYGWIN__)
-  #ifdef CADENCE_AR_EXPORTS
+  #if defined(CADENCE_AR_EXPORTS) || defined(CADENCE_BUILD_DLL)
     #define CADENCE_AR_API __declspec(dllexport)
+  #elif defined(CADENCE_USE_DLL)
+    #define CADENCE_AR_API __declspec(dllimport)
   #else
     #define CADENCE_AR_API
   #endif
@@ -57,6 +59,19 @@ CADENCE_AR_API int cadence_ar_post_barq(const char *raw_in, const char *barq_out
 /* Synthesize diacritized Arabic UTF-8 with real-time 20 ms streaming PCM chunks. */
 CADENCE_AR_API int cadence_ar_synthesize_stream(CadenceArEngine *eng, const char *utf8_text,
                                                 cadence_ar_audio_cb cb, void *userdata);
+
+/* Desktop convenience helpers (Windows x64 DLL & Linux x64 SO) */
+CADENCE_AR_API int16_t *cadence_ar_synthesize_buffer(CadenceArEngine *eng, const char *utf8_text,
+                                                     int *out_num_samples);
+CADENCE_AR_API void     cadence_ar_free_buffer(int16_t *buf);
+
+/* Runtime BARQ loader (pass path to barq.dll / libbarq.so and barq/barq.tash) */
+CADENCE_AR_API int      cadence_ar_init_barq(CadenceArEngine *eng, const char *barq_lib_path,
+                                             const char *barq_model_path);
+
+/* Full pipeline: pre_barq -> BARQ diacritization -> post_barq -> HNM synthesis */
+CADENCE_AR_API int16_t *cadence_ar_synthesize_auto_buffer(CadenceArEngine *eng, const char *raw_utf8,
+                                                          int *out_num_samples);
 
 #ifdef __cplusplus
 }
