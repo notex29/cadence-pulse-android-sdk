@@ -1,10 +1,10 @@
 /*
- * Cadence Pulse ESP32 — Basic I2S Streaming Speech Example
+ * Cadence Pulse ESP32 - Basic I2S Streaming Speech Example
  *
  * Works with MAX98357A or PCM5102A I2S DAC boards on ESP32 / ESP32-S3.
- * Toggle voices via build flags or before including the header:
- *   -DCADENCE_ENABLE_ARABIC=1   (Tariq MSA + 8,693-word hardcoded diacritizer, ~469 KB Flash)
- *   -DCADENCE_ENABLE_ENGLISH=1  (JMK English, ~238 KB Flash)
+ * Toggle voices via build flags:
+ *   -DCADENCE_ENABLE_ARABIC=1   (Tariq MSA + 8,693-word hardcoded diacritizer, ~458 KB Flash)
+ *   -DCADENCE_ENABLE_ENGLISH=1  (JMK English, ~246 KB Flash)
  */
 
 #include <Arduino.h>
@@ -17,11 +17,10 @@
 
 static CadenceEsp32Ctx tts;
 
-static int i2s_pcm_callback(const int16_t *pcm, int num_samples, void *userdata) {
+static void i2s_pcm_callback(const int16_t *pcm, size_t num_samples, void *userdata) {
     (void)userdata;
     size_t written = 0;
-    i2s_write(I2S_NUM_0, pcm, (size_t)num_samples * sizeof(int16_t), &written, portMAX_DELAY);
-    return 0;
+    i2s_write(I2S_NUM_0, pcm, num_samples * sizeof(int16_t), &written, portMAX_DELAY);
 }
 
 void setup() {
@@ -30,7 +29,7 @@ void setup() {
 
     i2s_config_t i2s_cfg = {};
     i2s_cfg.mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_TX);
-    i2s_cfg.sample_rate = CADENCE_ESP32_SR;
+    i2s_cfg.sample_rate = CADENCE_SR;
     i2s_cfg.bits_per_sample = I2S_BITS_PER_SAMPLE_16BIT;
     i2s_cfg.channel_format = I2S_CHANNEL_FMT_ONLY_LEFT;
     i2s_cfg.communication_format = I2S_COMM_FORMAT_STAND_I2S;
@@ -48,21 +47,25 @@ void setup() {
     i2s_driver_install(I2S_NUM_0, &i2s_cfg, 0, NULL);
     i2s_set_pin(I2S_NUM_0, &pin_cfg);
 
-    cadence_esp32_init(&tts);
-    cadence_esp32_set_rate(&tts, 1.0f);
-    cadence_esp32_set_pitch(&tts, 1.0f);
-
 #if CADENCE_ENABLE_ARABIC
+    cadence_esp32_init(&tts, cadence_voice_ar_tariq());
+    tts.rate = 1.0f;
+    tts.pitch_scale = 1.0f;
     Serial.println("Speaking Arabic (Tariq)...");
-    cadence_esp32_set_voice(&tts, CADENCE_VOICE_AR_TARIQ);
     cadence_esp32_speak(&tts, "مرحبا بكم في محرك كادنس بالس على شريحة إي إس بي.", i2s_pcm_callback, NULL);
     delay(600);
 #endif
 
 #if CADENCE_ENABLE_ENGLISH
+#if !CADENCE_ENABLE_ARABIC
+    cadence_esp32_init(&tts, cadence_voice_en_jmk());
+#else
+    cadence_esp32_set_voice(&tts, cadence_voice_en_jmk());
+#endif
+    tts.rate = 1.0f;
+    tts.pitch_scale = 1.0f;
     Serial.println("Speaking English (JMK)...");
-    cadence_esp32_set_voice(&tts, CADENCE_VOICE_EN_JMK);
-    cadence_esp32_speak(&tts, "Hello from Cadence Pulse running directly on an ESP32 microcontroller!", i2s_pcm_callback, NULL);
+    cadence_esp32_speak(&tts, "Hello from Cadence Pulse running directly on an ESP32 microcontroller.", i2s_pcm_callback, NULL);
 #endif
 }
 
